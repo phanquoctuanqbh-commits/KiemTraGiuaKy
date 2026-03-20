@@ -1,0 +1,76 @@
+﻿@model IEnumerable<KiemTraGiuaKy.Models.Course>
+
+@{
+    ViewData["Title"] = "Danh sách học phần";
+}
+
+<h2 class="mb-4">Danh sách học phần</h2>
+
+<div class="mb-4">
+    <form asp-action="Index" method="get" class="d-flex">
+        <input type="text" name="search" class="form-control me-2"
+               placeholder="Tìm theo tên học phần..." value="@ViewBag.Search" />
+        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+    </form>
+</div>
+
+<div class="row">
+    @foreach (var course in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <img src="@course.Image" class="card-img-top" style="height:200px; object-fit:cover;">
+                <div class="card-body d-flex flex-column">
+                    <h5>@course.Name</h5>
+                    <p><strong>Số tín chỉ:</strong> @course.Credits</p>
+                    <p><strong>Giảng viên:</strong> @course.Lecturer</p>
+
+                    @if (User.IsInRole("Student"))
+                    {
+                        <a asp-controller="Enrollment" asp-action="Enroll" asp-route-id="@course.Id"
+                           class="btn btn-primary mt-auto">Đăng ký</a>
+                    }
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="mb-3 text-end">
+                            <a asp-controller="Admin" asp-action="Create" class="btn btn-success">
+                                <i class="bi bi-plus-lg"></i> Thêm học phần mới
+                            </a>
+                        </div>
+                    }
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="mt-3">
+                            <a asp-controller="Admin" asp-action="Edit" asp-route-id="@course.Id" class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i> Sửa
+                            </a>
+                            <form asp-controller="Admin" asp-action="Delete" asp-route-id="@course.Id" method="post" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Bạn có chắc chắn muốn xóa học phần này?');">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-search="@ViewBag.Search">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
